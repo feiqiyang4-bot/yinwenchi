@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>引文尺 · 批量核对 DOI 和参考文献题名，导出 Zotero 题录</title>
+<meta name="description" content="把 AI 或文献管理器给出的参考文献逐行粘贴，用 Crossref 数据对照题名与年份，找出重复 DOI，下载 CSV 和 RIS。免费使用，无需上传论文。">
+<link rel="canonical" href="https://feiqiyang4-bot.github.io/yinwenchi/">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMTEiIGZpbGw9IiMyOTQ4ZDYiLz48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBkPSJNMTAgMTJoN3Y3cTAgNS02IDdtMTItMTRoN3Y3cTAgNS02IDciLz48cGF0aCBkPSJNMTAgMTJoN3Y3aC03ek0yMyAxMmg3djdoLTd6IiBmaWxsPSIjZmZmIi8+PC9zdmc+Cg=="><style>*{box-sizing:border-box}html{scroll-padding:1rem}body{margin:0;background:#f6f8fc;color:#172346;font:16px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;--blue:#2948d6;--border:#dae0ed;--muted:#53627d}button,a,textarea{font:inherit}button,a{touch-action:manipulation}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}h1,h2,h3,p{margin:0}h2{font-size:1.35rem;line-height:1.5}.wrap{width:min(1080px,92%);margin:auto}header{border-bottom:1px solid var(--border);background:white}.row,.bar,.brand,nav,.buttons,.info{display:flex;align-items:center;gap:1rem}.bar,.row,.info{justify-content:space-between}.bar{height:74px}.brand{font-weight:850;font-size:1.4rem;gap:10px;letter-spacing:.02em}.brand:hover{text-decoration:none}.brand,nav a{color:inherit}nav{gap:32px;font-size:.94rem;font-weight:580}.hero{padding:50px 0 29px}.eyebrow{font-weight:660;color:var(--blue);font-size:.9rem;letter-spacing:.05em}.eyebrow span{opacity:.45;padding:0 .3em}h1{font-size:clamp(2rem,4.1vw,3.05rem);letter-spacing:-.04em;line-height:1.32;margin:8px 0 12px}em{color:var(--blue);font-style:normal}.hero p,.info p,.learn p,#offer p,.reading p{color:var(--muted);line-height:1.85}.hero p{font-size:1.05rem}.grid{display:grid;grid-template-columns:1.85fr 1fr;gap:22px}.panel,.challenge{padding:28px;background:white;border:1px solid var(--border);border-radius:20px;box-shadow:0 5px 18px #24346106}.input{display:flex;flex-direction:column}label,.challenge strong{font-size:1.15rem;font-weight:730}button,.button{border:1px solid #cbd4ea;color:#233762;background:white;font-weight:620;font-size:.95rem;padding:10px 17px;border-radius:10px;cursor:pointer;white-space:nowrap;text-align:center;display:inline-block}button:hover,.button:hover{border-color:var(--blue);color:var(--blue);text-decoration:none}button:disabled{cursor:default;opacity:.55}.link{color:var(--blue);border:0;background:none;padding:0;font-size:.9rem}.link:hover{text-decoration:underline}.primary,.dark{color:white;background:var(--blue);border-color:transparent;padding:12px 26px;font-size:1rem}.dark{background:#192a54}.primary:hover,.dark:hover{background:#162f9c;color:#fff}
+textarea{margin:17px 0 7px;resize:vertical;line-height:1.7;background:#fcfdff;border:1px solid #cdd7e8;border-radius:12px;padding:16px;flex:auto;min-height:208px;width:100%;color:inherit}textarea::placeholder{color:#677690}:focus-visible{outline:3px solid #8099f5;outline-offset:2px}.tiny,.sub,footer,#date{font-size:.87rem;color:var(--muted)}.action{margin-top:19px;justify-content:flex-start;gap:18px}.sub button{color:var(--muted)}#message:not(:empty){margin-top:12px;color:var(--blue)}.challenge{background:linear-gradient(145deg,#e5ebff,#edf1ff);border-color:#d3defb}.challenge>p{margin:12px 0 16px}.slip{border-radius:12px;background:white;padding:18px;box-shadow:0 3px 8px #2948d60d;border-top:4px solid #2948d6;overflow-wrap:anywhere}.slip span{font-size:.81rem;font-weight:600;color:var(--muted)}.slip h2{font-weight:600;font-family:Georgia,serif;font-size:1.27rem;margin:3px 0 14px;line-height:1.26}.slip code{display:block;font-size:.9rem}.answers{margin:18px 0 12px;gap:10px}.answers button{flex:1}.answers button.active{background:var(--blue);color:white}#key{overflow-wrap:anywhere;margin:12px 0}.results,#offer{margin-top:22px}.results:focus{outline:none}.results .row,.buttons{flex-wrap:wrap}.results p,#offer p{margin:12px 0}#overview{color:var(--blue);font-weight:600}#rows article{margin-top:20px;border-top:1px solid var(--border);padding-top:18px;overflow-wrap:anywhere}article h3{font-size:1rem}.flag{color:#985105}.ok{color:#00735f}.results article p{margin:5px 0;color:var(--muted)}.results article b{font-weight:650}article a{display:inline-block;margin-right:1em;font-size:.9rem}.info{padding:34px 6px;border-bottom:1px solid var(--border);gap:50px}.info p{max-width:680px}.info h2{margin:5px 0 10px}.learn{padding:30px 6px}.learn h2{margin-bottom:10px}details{border-bottom:1px solid var(--border);padding:14px 0}summary{font-weight:610;cursor:pointer}details p{margin-top:12px}.reading{max-width:800px;padding:40px 0}.reading h2{margin:26px 0 8px}.reading p{margin:10px 0;overflow-wrap:anywhere}footer{padding:14px 0 36px}
+@media(max-width:790px){.grid{grid-template-columns:1fr}.hero{padding:32px 0 23px}.panel,.challenge{padding:20px;border-radius:16px}.info{align-items:flex-start;flex-direction:column;gap:14px}.bar{height:62px}nav{gap:16px;font-size:.88rem}.brand{font-size:1.16rem}.brand img{width:30px;height:30px}.hero p{font-size:1rem}.buttons{gap:8px}.action{align-items:flex-start;flex-direction:column;gap:10px}.action button{width:100%}textarea{min-height:178px;font-size:1rem}.results .row{align-items:start;flex-direction:column}#privacy br{display:none}h1{font-size:clamp(1.43rem,6.9vw,2.1rem)}.grid{gap:16px}.buttons>*{padding:10px 13px}.reading h1{font-size:1.7rem}}
+</style>
+<meta name="referrer" content="no-referrer">
+
+</head>
+<body>
+<header><div class="wrap bar"><a href="#" class="brand"><img width="36" height="36" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMTEiIGZpbGw9IiMyOTQ4ZDYiLz48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBkPSJNMTAgMTJoN3Y3cTAgNS02IDdtMTItMTRoN3Y3cTAgNS02IDciLz48cGF0aCBkPSJNMTAgMTJoN3Y3aC03ek0yMyAxMmg3djdoLTd6IiBmaWxsPSIjZmZmIi8+PC9zdmc+Cg==" alt="">引文尺</a><nav><a href="https://feiqiyang4-bot.github.io/yinwenchi/guide.html">核对指南</a><a href="#tools">练习材料</a></nav></div></header>
+<main class="wrap">
+<section class="hero"><div class="eyebrow">参考文献核对 <span>/</span> Crossref</div>
+<h1>这条 DOI，<em>对得上题名吗？</em></h1>
+<p>逐条比对题名和年份，标出重复项，再把核对结果带回你的文献库。</p></section>
+<div class="grid">
+<section class="panel input">
+<div class="row"><label for="lines">参考文献</label><button class="link" id="example">填入示例</button></div>
+<textarea rows="7" id="lines" spellcheck="false" autocomplete="off" maxlength="90000" placeholder="每行一条，尽量带上题名和 DOI。也可以只填 DOI 查题录。&#10;&#10;例如&#10;LeCun et al. (2015). Deep learning. 10.1038/nature14539"></textarea>
+<div class="row sub"><span id="count">0 / 40 条</span><button id="clear" class="link">清空</button></div>
+<div class="row action"><button id="begin" class="primary">开始核对</button><p class="tiny" id="privacy">只向 Crossref 发送 DOI。题名和报告留在当前页面。<br>请勿粘贴未公开内容。</p></div>
+<p id="message" role="status" aria-live="polite"></p>
+</section>
+<aside class="challenge" id="quiz">
+<div class="row"><strong>每日一题</strong><span id="date"></span></div>
+<p>下面这条记录的题名和 DOI 配对吗？</p>
+<div class="slip"><span>题名</span><h2 id="qtitle">Deep learning</h2><span>DOI</span><code id="qdoi">10.1038/nature14539</code></div>
+<div class="row answers"><button data-answer="yes">配得上</button><button data-answer="no">有错配</button></div>
+<div id="key" hidden role="status"></div>
+<button class="link" id="share">分享今日练习</button>
+</aside>
+</div>
+<section id="results" hidden tabindex="-1" class="panel results">
+<div class="row"><h2>核对报告</h2><div class="buttons"><button id="csv">下载 CSV</button><button id="ris">导出 RIS</button></div></div>
+<p id="overview"></p><div class="tiny">CSV 保留原始行。RIS 仅包含去重后的 Crossref 题录，会排除有更新提示的记录。导入前请确认是你要引用的论文。</div>
+<div id="rows"></div>
+</section>
+<section class="info" id="tools">
+<div><div class="eyebrow">引文尺 <span>/</span> 免费材料</div><h2>带去下一次组会</h2><p>下载工作纸，按同一个研究问题整理两组检索结果、原文证据和三页汇报提纲。单文件版可保存在电脑上，查题录仍需联网。</p><p><a href="https://github.com/feiqiyang4-bot/yinwenchi/releases/download/v1.0.0/skill-guide.html">下载 8 个科研 Skill 选用表</a> · 含圆圈园商品介绍</p></div>
+<div class="buttons"><a href="https://github.com/feiqiyang4-bot/yinwenchi/releases/download/v1.0.0/group-meeting.md" class="button dark">下载组会工作纸</a><a href="https://github.com/feiqiyang4-bot/yinwenchi/releases/download/v1.0.0/yinwenchi.html" class="button">保存单文件版</a></div>
+</section>
+<section class="learn"><h2>看懂核对结果</h2>
+<details><summary>查到 DOI，为什么还要看题名？</summary><p>一条真实的 DOI 可能属于另一篇文章。工具会忽略大小写、标点和空格，在这一行里查找登记题名。译名、简写或省略副标题也可能触发提示。请打开原文核实。</p></details>
+<details><summary>未查到就是虚构吗？</summary><p>无法据此判断。新题录可能还没收录，其他注册机构分配的 DOI 也不一定在 Crossref。先核对标点和拼写，再用 DOI 解析入口或出版方网站确认。</p></details>
+<details><summary>会检查论文观点、撤稿或作者吗？</summary><p>工具只提供题录线索。年份取自线上、纸本等登记字段，不会验证结论、作者身份，也不能排除所有撤稿和更正记录。导入前请始终查看原文。<a href="https://feiqiyang4-bot.github.io/yinwenchi/guide.html">阅读完整指南</a></p></details>
+</section>
+</main>
+<footer class="wrap"><a href="https://www.xiaohongshu.com/user/profile/68e461ea000000003202867b" target="_blank" rel="noopener noreferrer">圆圈园(科研版) · 更多科研笔记</a>　<a href="https://www.crossref.org/" rel="noopener" target="_blank">数据来自 Crossref</a>　<a href="https://feiqiyang4-bot.github.io/yinwenchi/guide.html#privacy">隐私说明</a></footer>
+<noscript>请开启 JavaScript 后使用批量核对。也可以访问 doi.org 逐条检查。</noscript>
+<script>
+(()=>{
+// 文本只在本地比较。传递给 lookup 的唯一内容是小写 DOI。
+const LIMIT=40
+const DEMO=[
+ 'LeCun, Bengio & Hinton (2015). Deep learning. Nature. https://doi.org/10.1038/nature14539',
+ 'The structure of scientific revolutions (2015). 10.1038/nature14539',
+ '10.1126/science.169.3946.635',
+ '示例文献（缺少 DOI）'
+].join('\n')
+const labels={check:'核对题名',year:'核对年份',match:'题名吻合',found:'查到记录',missing:'缺少 DOI',unknown:'未查到',offline:'查询中断',update:'有更新提示',multi:'请拆分'}
+const raw=/10\.\d{4,9}\/[\w.\-;()/:+%~]+/gi
+const text=s=>String(s||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim()
+const norm=s=>text(s).normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')
+function trim(v){
+ let doi=v.toLowerCase().replace(/[.,;:]+$/,'')
+ while(doi.endsWith(')')&&doi.split(')').length>doi.split('(').length)doi=doi.slice(0,-1).replace(/[.,;:]+$/,'')
+ return doi
+}
+function parse(s){
+ const seen=new Map()
+ if(s.length>90000)throw Error('文字过长，请分批粘贴。')
+ const lines=s.trim().split(/[\r\n]+/).map(l=>l.trim()).filter(Boolean)
+ if(!lines.length)throw Error('请粘贴一条参考文献，或试用示例。')
+ if(lines.length>LIMIT)throw Error('每批最多核对 '+LIMIT+' 条，请分批粘贴。')
+ return lines.map((line,i)=>{
+  const input=line.replace(/%2f/ig,'/')
+  const all=[...new Set((input.match(raw)||[]).map(trim))]
+  const doi=all.length===1&&all[0].length<=220?all[0]:''
+  const original=input.replace(raw,' ').replace(/https?:\/\/(?:dx\.)?doi\.org\/|\bdoi\b/ig,' ').trim()
+  const duplicate=doi?seen.get(doi):null
+  if(doi&&!duplicate)seen.set(doi,i+1)
+  return {line,no:i+1,doi,original,duplicate,status:doi?'':all.length>1?'multi':'missing'}
+ })
+}
+function record(m,doi){
+ if(!m?.DOI||m.DOI.toLowerCase()!==doi||!text(m.title?.[0]))return null
+ const years=[...new Set(['published-print','published-online','published','issued'].map(k=>m[k]?.['date-parts']?.[0]?.[0]).filter(y=>Number.isInteger(y)&&y>999&&y<3000))]
+ const authors=(Array.isArray(m.author)?m.author:[]).slice(0,100).map(a=>text([a.family||a.name,a.given].filter(Boolean).join(', '))).filter(Boolean)
+ return {doi,title:text(m.title[0]),journal:text(m['container-title']?.[0]),years,authors,
+  update:[...m['update-to']||[],...m['updated-by']||[]].map(o=>text(o.type)).filter(Boolean).join(', '),
+  volume:text(m.volume),issue:text(m.issue),pages:text(m.page),type:text(m.type)}
+}
+function compare(row,meta){
+ if(!meta)return {...row,status:'unknown'}
+ const source=norm(row.original),title=norm(meta.title)
+ const titleMatch=title.length>3&&source.includes(title)
+ const hasText=norm(row.original.replace(/\b(?:18|19|20)\d{2}\b/g,'')).replace(/\d/g,'').length>5
+ const years=[...new Set(row.original.match(/\b(?:18|19|20)\d{2}\b/g)||[])]
+ const yearOff=years.length===1&&meta.years.length&&!meta.years.includes(+years[0])
+ return {...row,meta,titleMatch,yearOff,year:years.length===1?years[0]:'',status:meta.update?'update':hasText&&!titleMatch?'check':yearOff?'year':titleMatch?'match':'found'}
+}
+async function run(rows,lookup,onRow=()=>{}){
+ const cache=new Map(),done=[]
+ for(const r of rows){
+  let result=r
+  if(r.doi){
+   if(!cache.has(r.doi)){
+    try{cache.set(r.doi,await lookup(r.doi))}catch{cache.set(r.doi,false)}
+   }
+   const value=cache.get(r.doi)
+   result=value===false?{...r,status:'offline'}:compare(r,value)
+  }
+  done.push(result);onRow(result)
+ }
+ return done
+}
+function cell(s){
+ s=String(s??'').replace(/[\u0000-\u001f]/g,' ')
+ if(/^\s*[=+@\-＝＋＠－]/.test(s))s="'"+s
+ return '"'+s.replaceAll('"','""')+'"'
+}
+function csv(rows){
+ const out=[['序号','核对结果','与第几条重复','原文','DOI','Crossref 题名','登记年份','期刊或会议','作者','更新类型','原文入口']]
+ for(const r of rows){
+  const m=r.meta
+  out.push([r.no,labels[r.status],r.duplicate,r.line,r.doi,m?.title,m?.years.join(' / '),m?.journal,m?.authors.join(' | '),m?.update,r.doi?urlFor(r.doi):''])
+ }
+ return '\ufeff'+out.map(l=>l.map(cell).join(',')).join('\r\n')+'\r\n'
+}
+const urlFor=doi=>'https://doi.org/'+doi.split('/').map(encodeURIComponent).join('/')
+function ris(rows){
+ const seen=new Set(),out=[]
+ for(const {meta:m} of rows){
+  if(!m||seen.has(m.doi)||m.update)continue
+  seen.add(m.doi)
+  const ty=({'journal-article':'JOUR','proceedings-article':'CONF',book:'BOOK','book-chapter':'CHAP'})[m.type]||'GEN'
+  const line=(key,value)=>value?key+'  - '+text(value):''
+  out.push([line('TY',ty),line('TI',m.title),...m.authors.map(a=>line('AU',a)),line('PY',m.years[0]),line('T2',m.journal),line('VL',m.volume),line('IS',m.issue),line('SP',m.pages),line('DO',m.doi),line('UR',urlFor(m.doi)),'ER  - '].filter(Boolean).join('\r\n'))
+ }
+ return out.join('\r\n\r\n')
+}
+
+
+const wait=ms=>new Promise(r=>setTimeout(r,ms))
+function client(request=fetch,delay=wait){
+ let next=0,stopped=false
+ return async doi=>{
+  if(stopped)throw Error('paused')
+  for(let n=0;n<2;n++){
+   if(Date.now()<next)await delay(next-Date.now())
+   next=Date.now()+400
+   try{
+    const r=await request('https://api.crossref.org/works/'+doi.split('/').map(encodeURIComponent).join('/'),{signal:AbortSignal.timeout(12500),credentials:'omit',referrerPolicy:'no-referrer'})
+    if(r.status===404)return null
+    if([401,403,429].includes(r.status)){stopped=true;break}
+    if(r.ok){
+     const m=record((await r.json()).message,doi)
+     if(m)return m
+    }
+   }catch{}
+   if(!n)await delay(1300)
+  }
+  stopped=true
+  throw Error('暂时无法取得题录')
+ }
+}
+
+// Public Crossref title metadata. See tests/daily.mjs.
+const pairs=[
+  [
+    "10.1038/nature14539",
+    "Deep learning"
+  ],
+  [
+    "10.1126/science.169.3946.635",
+    "The Structure of Ordinary Water"
+  ],
+  [
+    "10.1038/nature16961",
+    "Mastering the game of Go with deep neural networks and tree search"
+  ],
+  [
+    "10.1038/nature14236",
+    "Human-level control through deep reinforcement learning"
+  ],
+  [
+    "10.1038/s41586-021-03819-2",
+    "Highly accurate protein structure prediction with AlphaFold"
+  ],
+  [
+    "10.1038/171737a0",
+    "Molecular Structure of Nucleic Acids: A Structure for Deoxyribose Nucleic Acid"
+  ],
+  [
+    "10.1038/nature21056",
+    "Dermatologist-level classification of skin cancer with deep neural networks"
+  ],
+  [
+    "10.1038/nature24270",
+    "Mastering the game of Go without human knowledge"
+  ],
+  [
+    "10.1126/science.1225829",
+    "A Programmable Dual-RNA–Guided DNA Endonuclease in Adaptive Bacterial Immunity"
+  ],
+  [
+    "10.1038/387253a0",
+    "The value of the world's ecosystem services and natural capital"
+  ],
+  [
+    "10.1126/science.220.4598.671",
+    "Optimization by Simulated Annealing"
+  ],
+  [
+    "10.1038/s41586-023-06004-9",
+    "Faster sorting algorithms discovered using deep reinforcement learning"
+  ]
+]
+
+
+
+
+const $=id=>document.getElementById(id),lines=$('lines'),msg=$('message')
+const node=(tag,value,cls='')=>{const e=document.createElement(tag);e.textContent=value;e.className=cls;return e}
+function link(box,text,href){const a=node('a',text);a.href=href;a.target='_blank';a.rel='noopener noreferrer';box.append(a)}
+async function copy(btn,s){
+ try{await navigator.clipboard.writeText(s);btn.textContent='已复制'}catch{const input=node('input','');input.value=s;input.readOnly=true;input.style.maxWidth='100%';btn.after(input);input.select();btn.hidden=true}
+}
+let results=[],example=false,working=false
+const restore=()=>{lines.value='';reset();lines.focus()}
+function reset(){
+ $('count').textContent=lines.value.split(/[\r\n]+/).filter(l=>l.trim()).length+' / 40 条'
+ $('results').hidden=true;$('rows').replaceChildren();results=[];msg.textContent='';example=lines.value.trim()===DEMO
+}
+lines.addEventListener('input',reset)
+$('clear').onclick=restore
+$('example').onclick=()=>{if(lines.value.trim()&&lines.value.trim()!==DEMO&&!confirm('确定用示例替换输入框里的内容吗？'))return;lines.value=DEMO;reset();lines.focus();}
+function render(r){
+ const a=node('article','')
+ a.append(node('h3',r.no+'　'+labels[r.status]+(r.duplicate?' · 与第 '+r.duplicate+' 条 DOI 重复':''),['match','found'].includes(r.status)?'ok':'flag'),node('p',r.line))
+ if(r.meta){
+  const m=r.meta
+  a.append(node('b',m.title),node('p',[m.authors.slice(0,3).join(' · ')+(m.authors.length>3?' 等':''),m.journal,m.years.join(' / ')].filter(Boolean).join('　')))
+  if(m.update)a.append(node('p','关联更新类型 '+m.update+'，请到出版方确认更新方向和原文状态。'))
+  if(r.status==='check')a.append(node('p','没有识别出完整登记题名。译名、简称或缺少题名时也会出现这条提示。'))
+  if(r.yearOff)a.append(node('p','输入中识别到 '+r.year+'，和登记年份不同，请确认版本。'))
+ }else a.append(node('p',({unknown:'Crossref 未返回记录。请核对拼写或查看其他注册机构。',missing:'未识别到支持的 DOI 格式。可按题名手动查找。',multi:'检测到多条 DOI。请每行只放一条。',offline:'暂时无法查询，已保留其他结果。请稍后重试。'})[r.status]))
+ if(r.doi)link(a,'查看 DOI 原文入口',urlFor(r.doi))
+ else link(a,'到 Crossref 手动查找','https://search.crossref.org/')
+ $('rows').append(a)
+}
+$('begin').onclick=async()=>{
+ if(working)return
+ let rows
+ try{rows=parse(lines.value)}catch(e){msg.textContent=e.message;return}
+ working=true
+ for(const el of [lines,$('begin'),$('clear'),$('example')])el.disabled=true
+ $('results').hidden=true;$('rows').replaceChildren()
+ msg.textContent='正在核对 0 / '+rows.length
+ try{
+  results=await run(rows,client(),r=>{msg.textContent='正在核对 '+r.no+' / '+rows.length;render(r)})
+  const found=results.filter(r=>r.meta).length,duplicates=results.filter(r=>r.duplicate).length,flags=results.filter(r=>!['match','found'].includes(r.status)).length
+  const failed=results.filter(r=>r.status==='offline').length
+  
+  
+  msg.textContent=failed?'有 '+failed+' 条查询中断，请稍后重新核对。':example?'示例核对完成。可清空后换成自己的参考文献。':'本批核对完成。'
+  $('overview').textContent='共 '+results.length+' 条　查到 '+found+' 条　需复核 '+flags+' 条　重复 DOI '+duplicates+' 条'
+  $('ris').disabled=!ris(results);$('results').hidden=false;$('results').focus({preventScroll:true});$('results').scrollIntoView({block:'start'})
+ }finally{for(const el of [lines,$('begin'),$('clear'),$('example')])el.disabled=false;working=false}
+}
+function download(name,content,type){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+ 
+}
+$('csv').onclick=()=>download('引文尺-核对报告.csv',csv(results),'text/csv;charset=utf-8')
+$('ris').onclick=()=>download('引文尺-题录.ris',ris(results),'application/x-research-info-systems')
+const today=new Date(Date.now()+8*3600000).toISOString().slice(0,10),day=Math.floor(Date.parse(today)/86400000)
+const i=day%pairs.length,ok=((day*13+Math.floor(day/4))%7)<3
+const [doi,title]=pairs[i],alt=pairs[(i+1+Math.floor(day/pairs.length)%(pairs.length-1))%pairs.length]
+$('date').textContent=today.slice(5).replace('-',' / ');$('qtitle').textContent=ok?title:alt[1];$('qdoi').textContent=doi
+for(const btn of document.querySelectorAll('[data-answer]'))btn.onclick=()=>{
+ 
+ for(const b of document.querySelectorAll('[data-answer]'))b.disabled=true
+ btn.classList.add('active')
+ const key=$('key');key.hidden=false
+ key.append(node('strong',(btn.dataset.answer==='yes')===ok?'答对了。':'再看一次登记题名。'),node('p',(ok?'题名相符。':'这是一组人为错配的练习。')+'登记题名为 '+title+'。'))
+ link(key,'核对原文',urlFor(doi))
+}
+$('share').onclick=async()=>{
+ const url='https://feiqiyang4-bot.github.io/yinwenchi/?from=practice#quiz'
+ if(navigator.share){try{await navigator.share({title:'引文尺 · 每日一题',text:'这条 DOI 和论文题名配得上吗？',url});;return}catch(e){if(e.name==='AbortError')return}}
+ await copy($('share'),url);
+}
+reset()
+
+})();
+</script></body></html>
