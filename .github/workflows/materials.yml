@@ -38,12 +38,18 @@ jobs:
           local={f:pathlib.Path('downloads',f).read_bytes() for f in files}
           def check():
               assets=gh(release+'/assets')
+              valid=set()
               for a in assets:
+                  print('Inspect',a['name'],a['state'],a['size'],flush=True)
+                  if item['draft'] and a['name'] in files and a['state']=='starter' and a['size']==0:
+                      subprocess.run(['gh','api',root+'/assets/'+str(a['id']),'-X','DELETE'],check=True)
+                      continue
                   assert a['name'] in files
                   b=local[a['name']]
                   assert a['state']=='uploaded' and a['size']==len(b)
                   if a.get('digest'):assert a['digest']=='sha256:'+hashlib.sha256(b).hexdigest()
-              return {a['name'] for a in assets}
+                  valid.add(a['name'])
+              return valid
           for name in files:
               if name in check():continue
               assert item['draft']
