@@ -2,7 +2,7 @@
 
 在浏览器里批量核对 DOI 和题名，识别重复项，导出 CSV 与 Zotero RIS。
 
-**[打开引文尺](https://feiqiyang4-bot.github.io/yinwenchi/)** · [核对指南](https://feiqiyang4-bot.github.io/yinwenchi/guide.html) · [单文件版与练习材料](https://github.com/feiqiyang4-bot/yinwenchi/releases/latest)
+**[打开引文尺](https://feiqiyang4-bot.github.io/yinwenchi/)** · [本周真实题录练习](practice.md) · [核对指南](https://feiqiyang4-bot.github.io/yinwenchi/guide.html) · [单文件版与练习材料](https://github.com/feiqiyang4-bot/yinwenchi/releases/latest)
 
 把以下两行同时放进输入框，点「开始核对」。两条 DOI 都能解析，但登记题名只与第一条吻合。第二条是故意错配的教学示例。
 
