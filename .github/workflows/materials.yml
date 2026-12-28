@@ -1,0 +1,59 @@
+name: Publish checked learning materials
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/materials.yml']
+permissions:
+  contents: write
+concurrency: yinwenchi-materials
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    if: github.repository == 'feiqiyang4-bot/yinwenchi' && github.ref == 'refs/heads/main'
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Match the existing draft, upload missing attachments, verify and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os,subprocess,pathlib,urllib.request
+          repo=os.environ['GITHUB_REPOSITORY']
+          root='/repos/'+repo+'/releases'
+          def gh(*args):
+              return json.loads(subprocess.check_output(['gh','api',*args]))
+          releases=gh(root)
+          title='引文尺 1.0 · 批量核对 DOI 与题名'
+          matches=[r for r in releases if r['name']==title or r['tag_name']=='v1.0.0']
+          assert len(matches)==1
+          item=matches[0]
+          assert item['name']==title and item['author']['login']=='feiqiyang4-bot'
+          rid=str(item['id'])
+          release=root+'/'+rid
+          files=['yinwenchi.html','group-meeting.md','skill-guide.html']
+          local={f:pathlib.Path('downloads',f).read_bytes() for f in files}
+          def check():
+              assets=gh(release+'/assets')
+              for a in assets:
+                  assert a['name'] in files
+                  b=local[a['name']]
+                  assert a['state']=='uploaded' and a['size']==len(b)
+                  if a.get('digest'):assert a['digest']=='sha256:'+hashlib.sha256(b).hexdigest()
+              return {a['name'] for a in assets}
+          for name in files:
+              if name in check():continue
+              assert item['draft']
+              target='https://uploads.github.com/repos/'+repo+'/releases/'+rid+'/assets?name='+name
+              req=urllib.request.Request(target,data=local[name],headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Content-Type':'application/octet-stream'},method='POST')
+              with urllib.request.urlopen(req,timeout=30) as r:assert r.status==201
+          assert check()==set(files)
+          if item['draft']:
+              gh(release,'--method','PATCH','-f','tag_name=v1.0.0','-f','target_commitish='+os.environ['GITHUB_SHA'],'-F','draft=false')
+          final=gh(release)
+          assert not final['draft'] and final['tag_name']=='v1.0.0'
+          print('Verified release',final['html_url'])
+          PY
