@@ -41,7 +41,7 @@ jobs:
               valid=set()
               for a in assets:
                   print('Inspect',a['name'],a['state'],a['size'],flush=True)
-                  if item['draft'] and a['name'] in files and a['state']=='starter' and a['size']==0:
+                  if item['draft'] and a['name'] in files and a['state']=='starter' and a['size'] in (0,len(local[a['name']])) and not a.get('digest'):
                       subprocess.run(['gh','api',root+'/assets/'+str(a['id']),'-X','DELETE'],check=True)
                       continue
                   assert a['name'] in files
