@@ -32,7 +32,7 @@ textarea{margin:17px 0 7px;resize:vertical;line-height:1.7;background:#fcfdff;bo
 <div class="slip"><span>题名</span><h2 id="qtitle">Deep learning</h2><span>DOI</span><code id="qdoi">10.1038/nature14539</code></div>
 <div class="row answers"><button data-answer="yes">配得上</button><button data-answer="no">有错配</button></div>
 <div id="key" hidden role="status"></div>
-<button class="link" id="share">分享今日练习</button>
+<button class="link" id="share">分享今日练习</button><p style="font-size:.92rem;margin:10px 0 0"><a href="https://github.com/feiqiyang4-bot/yinwenchi/blob/main/practice.md">试试本周新题录</a></p>
 </aside>
 </div>
 <section id="results" hidden tabindex="-1" class="panel results">
@@ -44,7 +44,7 @@ textarea{margin:17px 0 7px;resize:vertical;line-height:1.7;background:#fcfdff;bo
 <div><div class="eyebrow">引文尺 <span>/</span> 免费材料</div><h2>带去下一次组会</h2><p>下载工作纸，按同一个研究问题整理两组检索结果、原文证据和三页汇报提纲。单文件版可保存在电脑上，查题录仍需联网。</p><p><a href="https://github.com/feiqiyang4-bot/yinwenchi/releases/download/v1.0.0/skill-guide.html">下载 8 个科研 Skill 选用表</a> · 含圆圈园商品介绍</p></div>
 <div class="buttons"><a href="https://github.com/feiqiyang4-bot/yinwenchi/releases/download/v1.0.0/group-meeting.md" class="button dark">下载组会工作纸</a><a href="https://github.com/feiqiyang4-bot/yinwenchi/releases/download/v1.0.0/yinwenchi.html" class="button">保存单文件版</a></div>
 </section>
-<section class="learn"><h2>看懂核对结果</h2>
+<p class="tiny" style="margin:12px 0">附件下载慢时可使用备用入口　<a href="./downloads/skill-guide.html">选用表</a>　<a download href="./downloads/group-meeting.md">工作纸</a>　<a download href="./downloads/yinwenchi.html">单文件版</a></p><section class="learn"><h2>看懂核对结果</h2>
 <details><summary>查到 DOI，为什么还要看题名？</summary><p>一条真实的 DOI 可能属于另一篇文章。工具会忽略大小写、标点和空格，在这一行里查找登记题名。译名、简写或省略副标题也可能触发提示。请打开原文核实。</p></details>
 <details><summary>未查到就是虚构吗？</summary><p>无法据此判断。新题录可能还没收录，其他注册机构分配的 DOI 也不一定在 Crossref。先核对标点和拼写，再用 DOI 解析入口或出版方网站确认。</p></details>
 <details><summary>会检查论文观点、撤稿或作者吗？</summary><p>工具只提供题录线索。年份取自线上、纸本等登记字段，不会验证结论、作者身份，也不能排除所有撤稿和更正记录。导入前请始终查看原文。<a href="./guide.html">阅读完整指南</a></p></details>
@@ -297,6 +297,18 @@ $('share').onclick=async()=>{
  await copy($('share'),url);
 }
 reset()
+
+// 边读边核对。链接只预填两条公开 DOI 与英文题名，不会因打开链接而对外查询。
+const fragment=location.hash
+if(fragment.startsWith('#pair=')&&fragment.length<5000){
+ try{
+  const a=JSON.parse(decodeURIComponent(fragment.slice(6)))
+  if(Array.isArray(a)&&a.length===4&&a.every((s,i)=>typeof s==='string'&&(i%2?/^10\.1007\/s11192-\d{3}-\d{5}-[\da-z]$/.test(s):/^[\p{L}\p{N} ,.:;()’'“”?!\-–—]{18,164}$/u.test(s)))){
+   lines.value=a[0]+'  '+a[1]+'\n'+a[2]+'  '+a[3];reset()
+   msg.textContent='已填入练习题。题名与 DOI 可能被刻意调换，点击开始核对，勿直接引用。'
+  }
+ }catch{}
+}
 
 })();
 </script></body></html>
