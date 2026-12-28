@@ -19,3 +19,5 @@ The structure of scientific revolutions (2015). 10.1038/nature14539
 选题背景见[康奈尔大学 2026 年 12 月 23 日的研究介绍](https://news.cornell.edu/stories/2026/12/ai-sometimes-gives-credit-where-its-not-due-research-citations)。
 
 [圆圈园的其他科研笔记](https://www.xiaohongshu.com/user/profile/68e461ea000000003202867b)
+
+[提交使用反馈](https://github.com/feiqiyang4-bot/yinwenchi/issues/new?template=feedback.yml)　只选两项即可。GitHub 会公开账号和答案，请勿提交文稿、个人信息或订单。
