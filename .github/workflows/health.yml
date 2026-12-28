@@ -1,0 +1,66 @@
+name: Daily public checks
+on:
+  schedule:
+    - cron: '47 10 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/health.yml']
+permissions:
+  contents: read
+concurrency: public-checks
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main' && github.repository == 'feiqiyang4-bot/yinwenchi'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check live pages, current exercise and release metadata without downloading
+        run: |
+          set -eu
+          node --input-type=module <<'NODE'
+          import {appendFileSync} from 'node:fs'
+          import {setTimeout as wait} from 'node:timers/promises'
+          const site='https://feiqiyang4-bot.github.io/yinwenchi/'
+          const api='https://api.github.com/repos/feiqiyang4-bot/yinwenchi/'
+          const manifest={"yinwenchi.html":{"size":23178,"digest":"sha256:7fe8c0aea80c1c1d613ec85b8184f4973494590973d9bdf9ee2dcc61a624fdb2"},"group-meeting.md":{"size":2171,"digest":"sha256:4047c39e03027c2b0b4d9c8a91c311029e670cb450389e3ceec0ee999b78ed60"},"skill-guide.html":{"size":3344,"digest":"sha256:6bfca33465b9a15a8a916ae37550b27aa4871c9838f2331d5ceedd2da73ca602"}}
+          async function request(url,verify){
+            for(let n=0;n<3;n++){
+              try{
+                const r=await fetch(url,{signal:AbortSignal.timeout(12000),redirect:'error',headers:{'User-Agent':'Yinwenchi-Health/1'}})
+                if(r.ok){
+                  const value=await verify(r)
+                  if(value)return value
+                }
+                if([403,429].includes(r.status))break
+              }catch{}
+              if(n<2)await wait(15000)
+            }
+            throw Error('Could not verify '+url)
+          }
+          const [web,help,quiz,assets]=await Promise.all([
+            request(site,async r=>{const h=await r.text();return ['开始核对','载入本周新题录','template=feedback.yml','group-meeting.md','skill-guide.html','yinwenchi.html'].every(s=>h.includes(s))}),
+            request(site+'guide.html',async r=>(await r.text()).includes('引文尺')),
+            request(api+'contents/practice.md',async r=>{
+              const s=Buffer.from((await r.json()).content,'base64').toString()
+              const date=s.match(/^# 本周引文练习 · (20\d\d-\d\d-\d\d)/)?.[1]
+              const age=Date.now()+8*3600000-Date.parse(date)
+              return age>=0&&age<10*86400000&&s.includes(site+'#pair=')&&date
+            }),
+            request(api+'releases/tags/v1.0.0',async r=>{
+              const release=await r.json()
+              if(release.draft||release.tag_name!=='v1.0.0')return
+              const totals=[]
+              for(const [name,f] of Object.entries(manifest)){
+                const rows=release.assets.filter(a=>a.name===name)
+                const a=rows[0]
+                if(rows.length!==1||a.state!=='uploaded'||a.digest!==f.digest||a.size!==f.size||!Number.isSafeInteger(a.download_count)||a.download_count<0)return
+                totals.push(a.download_count)
+              }
+              return totals.join(' / ')
+            })
+          ])
+          const message='公开页面与三个附件元数据通过检查。练习日期 '+quiz+'。单文件版、组会工作纸、选用表累计下载 '+assets+'。含测试和重复下载，不能推断用户或付费人数。'
+          console.log(message)
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY,message+'\n')
+          NODE
