@@ -1,0 +1,32 @@
+name: Crossref practice
+on:
+  schedule:
+    - cron: '27 0 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/weekly.yml']
+permissions:
+  contents: write
+concurrency: weekly-practice
+jobs:
+  practice:
+    if: github.ref == 'refs/heads/main' && github.repository == 'feiqiyang4-bot/yinwenchi'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Validate current references with Crossref
+        run: node .github/weekly.mjs || (sleep 45 && node .github/weekly.mjs)
+      - name: Publish only the checked practice
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- practice.md; then echo "No changes"; exit 0; fi
+          test -s practice.md
+          test "$(wc -c < practice.md)" -lt 9000
+          gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/practice.md" -f message="更新本周引文练习" -f sha="$(git rev-parse HEAD:practice.md)" -f content="$(base64 -w0 practice.md)" --jq .commit.sha
+          gh api "repos/$GITHUB_REPOSITORY/contents/practice.md" --jq .content | base64 -d | cmp - practice.md
