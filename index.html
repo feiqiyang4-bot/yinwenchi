@@ -32,7 +32,7 @@ textarea{margin:17px 0 7px;resize:vertical;line-height:1.7;background:#fcfdff;bo
 <div class="slip"><span>题名</span><h2 id="qtitle">Deep learning</h2><span>DOI</span><code id="qdoi">10.1038/nature14539</code></div>
 <div class="row answers"><button data-answer="yes">配得上</button><button data-answer="no">有错配</button></div>
 <div id="key" hidden role="status"></div>
-<button class="link" id="share">分享今日练习</button><p style="font-size:.92rem;margin:10px 0 0"><a href="https://github.com/feiqiyang4-bot/yinwenchi/blob/main/practice.md">试试本周新题录</a></p>
+<button class="link" id="share">分享今日练习</button><p style="font-size:.92rem;margin:10px 0 0"><button class="link" id="weekly">载入本周新题录</button> · <a href="https://github.com/feiqiyang4-bot/yinwenchi/blob/main/practice.md">题目原页</a></p><div class="tiny" id="weekState" role="status"></div>
 </aside>
 </div>
 <section id="results" hidden tabindex="-1" class="panel results">
@@ -299,17 +299,46 @@ $('share').onclick=async()=>{
 }
 reset()
 
-// 边读边核对。链接只预填两条公开 DOI 与英文题名，不会因打开链接而对外查询。
-const fragment=location.hash
-if(fragment.startsWith('#pair=')&&fragment.length<5000){
+// 只读取两条公开题录，不接受 HTML 或任意跳转。不会自动发起 DOI 核对。
+function exercise(fragment) {
+ if(!fragment.startsWith('#pair=')||fragment.length>5000)return
  try{
   const a=JSON.parse(decodeURIComponent(fragment.slice(6)))
-  if(Array.isArray(a)&&a.length===4&&a.every((s,i)=>typeof s==='string'&&(i%2?/^10\.1007\/s11192-\d{3}-\d{5}-[\da-z]$/.test(s):/^[\p{L}\p{N} ,.:;()’'“”?!\-–—]{18,164}$/u.test(s)))){
-   lines.value=a[0]+'  '+a[1]+'\n'+a[2]+'  '+a[3];reset()
-   msg.textContent='已填入练习题。题名与 DOI 可能被刻意调换，点击开始核对，勿直接引用。'
+  if(Array.isArray(a)&&a.length===4&&a[1]!==a[3]&&a.every((s,i)=>typeof s==='string'&&(i%2?/^10\.1007\/s11192-\d{3}-\d{5}-[\da-z]$/.test(s):/^[\p{L}\p{N} ,.:;()’'“”?!\-–—]{18,164}$/u.test(s)))){
+   return a[0]+'  '+a[1]+'\n'+a[2]+'  '+a[3]
   }
  }catch{}
 }
+function showExercise(value,stamp=''){
+ if(!value||working||lines.value.trim())return false
+ lines.value=value;reset()
+ msg.textContent='已填入'+stamp+'练习。题名与 DOI 可能被刻意调换，点击开始核对，勿直接引用。'
+ return true
+}
+const weekly=$('weekly'),weekState=$('weekState')
+async function loadWeek(){
+ if(weekly.disabled||working)return
+ if(lines.value.trim()){weekState.textContent='请先保存并清空当前输入，再载入练习。';return}
+ weekly.disabled=true
+ weekState.textContent='正在读取本周练习…'
+ try{
+  const r=await fetch('https://api.github.com/repos/feiqiyang4-bot/yinwenchi/contents/practice.md',{redirect:'error',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(9500)})
+  if(!r.ok)throw Error()
+  const j=await r.json()
+  if(j.encoding!=='base64'||!j.content||j.content.length>14000)throw Error()
+  const md=new TextDecoder().decode(Uint8Array.from(atob(j.content),c=>c.charCodeAt(0)))
+  const date=md.match(/^# 本周引文练习 · (20\d\d-\d\d-\d\d)/)?.[1]
+  const input=exercise(md.match(/\(https:\/\/feiqiyang4-bot\.github\.io\/yinwenchi\/(#pair=[^\s]+)\) · /)?.[1]||'')
+  if(!date||!input||date>today)throw Error()
+  if(!showExercise(input,' '+date+' ')){weekState.textContent='保留你刚才的输入。清空后可重新载入。';return}
+  weekState.textContent=date+' 练习已填入核对框。'
+  lines.scrollIntoView({block:'center'})
+ }catch{weekState.textContent='本周练习暂时无法载入，可点「填入示例」或查看题目原页。'}
+ finally{weekly.disabled=false}
+}
+weekly.onclick=loadWeek
+if(location.hash==='#week')loadWeek()
+else showExercise(exercise(location.hash))
 
 })();
 </script></body></html>
