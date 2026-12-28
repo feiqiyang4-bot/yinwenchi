@@ -1,0 +1,31 @@
+name: 引文尺使用反馈
+description: 选择核对结果和接下来希望解决的问题
+title: "[引文尺] 使用反馈"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这是公开的 GitHub Issue，会显示你的 GitHub 账号。仅需选择选项，请勿提供文稿、DOI 列表、联系方式、付款或订单资料。提交反馈不会产生订单或订阅。
+  - type: dropdown
+    id: result
+    attributes:
+      label: 这次核对进展
+      options:
+        - 已导出核对结果
+        - 看过报告，未导出
+        - 查询或导出失败
+        - 只看了示例
+    validations:
+      required: true
+  - type: dropdown
+    id: need
+    attributes:
+      label: 接下来最想解决
+      options:
+        - 现有功能已够用
+        - 解决查询或导出问题
+        - 跨库合并与去重
+        - 准备组会汇报
+        - 了解科研工具包的价格与使用条件
+    validations:
+      required: true
